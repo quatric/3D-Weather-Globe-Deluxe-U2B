@@ -12,3 +12,11 @@ You can download the compiled DMG on MacSerialJunkie or MacBB.
 
     make progress    # translated vs. remaining methods
     make -j8         # build the app
+
+
+---
+
+## Contact
+
+- Email: quatricsoftware@gmail.com
+- Discord: https://discord.gg/GDsUqK498S
