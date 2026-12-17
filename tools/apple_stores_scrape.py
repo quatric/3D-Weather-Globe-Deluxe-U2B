@@ -7,6 +7,7 @@ For every locale that has a store list, the list page is read for the store
 URLs and each store page's JSON-LD block supplies the name, address, phone and
 coordinates.  The result feeds apple_stores_update.py.
 """
+
 import json
 import re
 import sys

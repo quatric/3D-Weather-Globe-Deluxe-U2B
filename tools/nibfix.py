@@ -8,24 +8,24 @@ import plistlib
 import sys
 
 for path in sys.argv[1:]:
-    with open(path, 'rb') as f:
+    with open(path, "rb") as f:
         archive = plistlib.load(f)
-    objects = archive['$objects']
+    objects = archive["$objects"]
 
     def class_name(o):
-        if isinstance(o, dict) and '$class' in o:
-            return objects[o['$class'].data]['$classname']
+        if isinstance(o, dict) and "$class" in o:
+            return objects[o["$class"].data]["$classname"]
 
     changed = False
     for o in objects:
-        if class_name(o) != 'NSTableColumn' or 'NSIdentifier' not in o:
+        if class_name(o) != "NSTableColumn" or "NSIdentifier" not in o:
             continue
-        value = objects[o['NSIdentifier'].data]
+        value = objects[o["NSIdentifier"].data]
         if isinstance(value, (int, float)) and not isinstance(value, bool):
             objects.append(str(int(value)) if float(value).is_integer() else str(value))
-            o['NSIdentifier'] = plistlib.UID(len(objects) - 1)
+            o["NSIdentifier"] = plistlib.UID(len(objects) - 1)
             changed = True
     if changed:
-        with open(path, 'wb') as f:
+        with open(path, "wb") as f:
             plistlib.dump(archive, f, fmt=plistlib.FMT_BINARY)
-        print('fixed', path)
+        print("fixed", path)

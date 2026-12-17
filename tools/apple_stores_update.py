@@ -13,6 +13,7 @@ The output is the zlib-compressed SQL script the app's updater expects.
   * stores that were renamed or moved (a new store within 900 m) are updated
   * changed addresses, phone numbers, coordinates and names are updated
 """
+
 import json
 import math
 import random
@@ -28,64 +29,205 @@ DB_COUNTRY = {"South Korea": "Korea, South"}
 
 # Stores whose pages are in a non-Latin script: the names used by the database.
 NAMES = {
-    "kyoto": "Kyoto", "umeda": "Umeda", "shinsaibashi": "Shinsaibashi", "nagoyasakae": "Nagoya Sakae",
-    "ginza": "Ginza", "marunouchi": "Marunouchi", "shinjuku": "Shinjuku", "shibuya": "Shibuya",
-    "omotesando": "Omotesando", "kawasaki": "Kawasaki", "fukuoka": "Fukuoka",
-    "hanam": "Hanam", "jamsil": "Jamsil", "myeongdong": "Myeongdong", "garosugil": "Garosugil",
-    "yeouido": "Yeouido", "gangnam": "Gangnam", "hongdae": "Hongdae",
-    "xinyia13": "Xinyi A13", "taipei101": "Taipei 101",
-    "globalharbor": "Global Harbor", "hongkongplaza": "Hong Kong Plaza", "wujiaochang": "Wujiaochang",
-    "shanghaiiapm": "Shanghai iapm", "pudong": "Pudong", "jingan": "Jing'an", "nanjingeast": "Nanjing East",
-    "qibao": "Qibao", "kunming": "Kunming", "xidanjoycity": "Xidan Joy City", "livatbeijing": "Beijing Liv",
-    "chaoyangjoycity": "Chaoyang Joy City", "wangfujing": "Wangfujing", "chinacentralmall": "China Central Mall",
-    "sanlitun": "Sanlitun", "mixcchengdu": "MixC Chengdu", "taikoolichengdu": "Taikoo Li Chengdu",
-    "tianjinjoycity": "Tianjin Joy City", "mixctianjin": "MixC Tianjin", "riverside66tianjin": "Riverside 66 Tianjin",
-    "mixchefei": "MixC Hefei", "parc66jinan": "Parc 66 Jinan", "mixcqingdao": "MixC Qingdao",
-    "zhujiangnewtown": "Zhujiang New Town", "parccentral": "Parc Central", "mixcshenzhen": "MixC Shenzhen",
-    "holidayplazashenzhen": "Holiday Plaza Shenzhen", "uniwalkqianhai": "Uniwalk Qianhai",
-    "mixcnanning": "MixC Nanning", "wondercity": "Wonder City", "xinjiekou": "Xinjiekou",
-    "xuanwulake": "Xuanwu Lake", "center66wuxi": "Center 66 Wuxi", "suzhou": "Suzhou",
-    "mixczhengzhou": "MixC Zhengzhou", "tianyisquare": "Tianyi Square", "westlake": "West Lake",
-    "mixchangzhou": "MixC Hangzhou", "mixcwenzhou": "MixC Wenzhou", "wuhan": "Wuhan", "changsha": "Changsha",
-    "xiamenlifestylecenter": "Xiamen Lifestyle Center", "tahoeplaza": "Tahoe Plaza",
-    "olympia66dalian": "Olympia 66 Dalian", "zhongjiejoycity": "Zhongjie Joy City", "mixcshenyang": "MixC Shenyang",
-    "jiefangbei": "Jiefangbei", "mixcchongqing": "MixC Chongqing", "paradisewalkchongqing": "Paradise Walk Chongqing",
+    "kyoto": "Kyoto",
+    "umeda": "Umeda",
+    "shinsaibashi": "Shinsaibashi",
+    "nagoyasakae": "Nagoya Sakae",
+    "ginza": "Ginza",
+    "marunouchi": "Marunouchi",
+    "shinjuku": "Shinjuku",
+    "shibuya": "Shibuya",
+    "omotesando": "Omotesando",
+    "kawasaki": "Kawasaki",
+    "fukuoka": "Fukuoka",
+    "hanam": "Hanam",
+    "jamsil": "Jamsil",
+    "myeongdong": "Myeongdong",
+    "garosugil": "Garosugil",
+    "yeouido": "Yeouido",
+    "gangnam": "Gangnam",
+    "hongdae": "Hongdae",
+    "xinyia13": "Xinyi A13",
+    "taipei101": "Taipei 101",
+    "globalharbor": "Global Harbor",
+    "hongkongplaza": "Hong Kong Plaza",
+    "wujiaochang": "Wujiaochang",
+    "shanghaiiapm": "Shanghai iapm",
+    "pudong": "Pudong",
+    "jingan": "Jing'an",
+    "nanjingeast": "Nanjing East",
+    "qibao": "Qibao",
+    "kunming": "Kunming",
+    "xidanjoycity": "Xidan Joy City",
+    "livatbeijing": "Beijing Liv",
+    "chaoyangjoycity": "Chaoyang Joy City",
+    "wangfujing": "Wangfujing",
+    "chinacentralmall": "China Central Mall",
+    "sanlitun": "Sanlitun",
+    "mixcchengdu": "MixC Chengdu",
+    "taikoolichengdu": "Taikoo Li Chengdu",
+    "tianjinjoycity": "Tianjin Joy City",
+    "mixctianjin": "MixC Tianjin",
+    "riverside66tianjin": "Riverside 66 Tianjin",
+    "mixchefei": "MixC Hefei",
+    "parc66jinan": "Parc 66 Jinan",
+    "mixcqingdao": "MixC Qingdao",
+    "zhujiangnewtown": "Zhujiang New Town",
+    "parccentral": "Parc Central",
+    "mixcshenzhen": "MixC Shenzhen",
+    "holidayplazashenzhen": "Holiday Plaza Shenzhen",
+    "uniwalkqianhai": "Uniwalk Qianhai",
+    "mixcnanning": "MixC Nanning",
+    "wondercity": "Wonder City",
+    "xinjiekou": "Xinjiekou",
+    "xuanwulake": "Xuanwu Lake",
+    "center66wuxi": "Center 66 Wuxi",
+    "suzhou": "Suzhou",
+    "mixczhengzhou": "MixC Zhengzhou",
+    "tianyisquare": "Tianyi Square",
+    "westlake": "West Lake",
+    "mixchangzhou": "MixC Hangzhou",
+    "mixcwenzhou": "MixC Wenzhou",
+    "wuhan": "Wuhan",
+    "changsha": "Changsha",
+    "xiamenlifestylecenter": "Xiamen Lifestyle Center",
+    "tahoeplaza": "Tahoe Plaza",
+    "olympia66dalian": "Olympia 66 Dalian",
+    "zhongjiejoycity": "Zhongjie Joy City",
+    "mixcshenyang": "MixC Shenyang",
+    "jiefangbei": "Jiefangbei",
+    "mixcchongqing": "MixC Chongqing",
+    "paradisewalkchongqing": "Paradise Walk Chongqing",
 }
 
 US_STATES = {
-    "Alabama": "AL", "Alaska": "AK", "Arizona": "AZ", "Arkansas": "AR", "California": "CA", "Colorado": "CO",
-    "Connecticut": "CT", "Delaware": "DE", "District of Columbia": "DC", "Florida": "FL", "Georgia": "GA",
-    "Hawaii": "HI", "Idaho": "ID", "Illinois": "IL", "Indiana": "IN", "Iowa": "IA", "Kansas": "KS",
-    "Kentucky": "KY", "Louisiana": "LA", "Maine": "ME", "Maryland": "MD", "Massachusetts": "MA",
-    "Michigan": "MI", "Minnesota": "MN", "Mississippi": "MS", "Missouri": "MO", "Montana": "MT",
-    "Nebraska": "NE", "Nevada": "NV", "New Hampshire": "NH", "New Jersey": "NJ", "New Mexico": "NM",
-    "New York": "NY", "North Carolina": "NC", "North Dakota": "ND", "Ohio": "OH", "Oklahoma": "OK",
-    "Oregon": "OR", "Pennsylvania": "PA", "Rhode Island": "RI", "South Carolina": "SC", "South Dakota": "SD",
-    "Tennessee": "TN", "Texas": "TX", "Utah": "UT", "Vermont": "VT", "Virginia": "VA", "Washington": "WA",
-    "West Virginia": "WV", "Wisconsin": "WI", "Wyoming": "WY", "Puerto Rico": "PR",
+    "Alabama": "AL",
+    "Alaska": "AK",
+    "Arizona": "AZ",
+    "Arkansas": "AR",
+    "California": "CA",
+    "Colorado": "CO",
+    "Connecticut": "CT",
+    "Delaware": "DE",
+    "District of Columbia": "DC",
+    "Florida": "FL",
+    "Georgia": "GA",
+    "Hawaii": "HI",
+    "Idaho": "ID",
+    "Illinois": "IL",
+    "Indiana": "IN",
+    "Iowa": "IA",
+    "Kansas": "KS",
+    "Kentucky": "KY",
+    "Louisiana": "LA",
+    "Maine": "ME",
+    "Maryland": "MD",
+    "Massachusetts": "MA",
+    "Michigan": "MI",
+    "Minnesota": "MN",
+    "Mississippi": "MS",
+    "Missouri": "MO",
+    "Montana": "MT",
+    "Nebraska": "NE",
+    "Nevada": "NV",
+    "New Hampshire": "NH",
+    "New Jersey": "NJ",
+    "New Mexico": "NM",
+    "New York": "NY",
+    "North Carolina": "NC",
+    "North Dakota": "ND",
+    "Ohio": "OH",
+    "Oklahoma": "OK",
+    "Oregon": "OR",
+    "Pennsylvania": "PA",
+    "Rhode Island": "RI",
+    "South Carolina": "SC",
+    "South Dakota": "SD",
+    "Tennessee": "TN",
+    "Texas": "TX",
+    "Utah": "UT",
+    "Vermont": "VT",
+    "Virginia": "VA",
+    "Washington": "WA",
+    "West Virginia": "WV",
+    "Wisconsin": "WI",
+    "Wyoming": "WY",
+    "Puerto Rico": "PR",
 }
 AU_STATES = {
-    "Australian Capital Territory": "ACT", "New South Wales": "NSW", "Northern Territory": "NT",
-    "Queensland": "QLD", "South Australia": "SA", "Tasmania": "TAS", "Victoria": "VIC", "Western Australia": "WA",
+    "Australian Capital Territory": "ACT",
+    "New South Wales": "NSW",
+    "Northern Territory": "NT",
+    "Queensland": "QLD",
+    "South Australia": "SA",
+    "Tasmania": "TAS",
+    "Victoria": "VIC",
+    "Western Australia": "WA",
 }
 NON_LATIN = {"Japan", "China", "South Korea", "Taiwan", "Hong Kong", "Thailand", "Singapore"}
 ZIP_FIRST = {"Germany", "Austria", "Switzerland", "Netherlands", "Spain", "Italy", "France", "Belgium", "Sweden"}
 
 ABBR = {
-    "st": "street", "ave": "avenue", "av": "avenue", "blvd": "boulevard", "rd": "road", "dr": "drive",
-    "drv": "drive", "ln": "lane", "hwy": "highway", "pkwy": "parkway", "ctr": "center", "centre": "center",
-    "n": "north", "s": "south", "e": "east", "w": "west", "ste": "suite", "sq": "square", "pl": "place",
-    "ct": "court", "cir": "circle", "mt": "mount",
+    "st": "street",
+    "ave": "avenue",
+    "av": "avenue",
+    "blvd": "boulevard",
+    "rd": "road",
+    "dr": "drive",
+    "drv": "drive",
+    "ln": "lane",
+    "hwy": "highway",
+    "pkwy": "parkway",
+    "ctr": "center",
+    "centre": "center",
+    "n": "north",
+    "s": "south",
+    "e": "east",
+    "w": "west",
+    "ste": "suite",
+    "sq": "square",
+    "pl": "place",
+    "ct": "court",
+    "cir": "circle",
+    "mt": "mount",
 }
 
 
 CITY_NAMES = {
-    "京都市": "Kyoto", "大阪市": "Osaka", "名古屋市": "Nagoya", "福岡市": "Fukuoka", "川崎市": "Kawasaki",
-    "上海": "Shanghai", "北京": "Beijing", "成都": "Chengdu", "天津": "Tianjin", "合肥": "Hefei", "济南": "Jinan",
-    "青岛": "Qingdao", "广州": "Guangzhou", "深圳": "Shenzhen", "南宁": "Nanning", "南京": "Nanjing", "无锡": "Wuxi",
-    "苏州": "Suzhou", "郑州": "Zhengzhou", "宁波": "Ningbo", "杭州": "Hangzhou", "温州": "Wenzhou", "武汉": "Wuhan",
-    "长沙": "Changsha", "厦门": "Xiamen", "福州": "Fuzhou", "大连": "Dalian", "沈阳": "Shenyang", "重庆": "Chongqing",
-    "昆明": "Kunming", "서울": "Seoul", "경기": "Hanam", "台北市": "Taipei", "香港": "Hong Kong",
+    "京都市": "Kyoto",
+    "大阪市": "Osaka",
+    "名古屋市": "Nagoya",
+    "福岡市": "Fukuoka",
+    "川崎市": "Kawasaki",
+    "上海": "Shanghai",
+    "北京": "Beijing",
+    "成都": "Chengdu",
+    "天津": "Tianjin",
+    "合肥": "Hefei",
+    "济南": "Jinan",
+    "青岛": "Qingdao",
+    "广州": "Guangzhou",
+    "深圳": "Shenzhen",
+    "南宁": "Nanning",
+    "南京": "Nanjing",
+    "无锡": "Wuxi",
+    "苏州": "Suzhou",
+    "郑州": "Zhengzhou",
+    "宁波": "Ningbo",
+    "杭州": "Hangzhou",
+    "温州": "Wenzhou",
+    "武汉": "Wuhan",
+    "长沙": "Changsha",
+    "厦门": "Xiamen",
+    "福州": "Fuzhou",
+    "大连": "Dalian",
+    "沈阳": "Shenyang",
+    "重庆": "Chongqing",
+    "昆明": "Kunming",
+    "서울": "Seoul",
+    "경기": "Hanam",
+    "台北市": "Taipei",
+    "香港": "Hong Kong",
     "กรุงเทพมหานคร": "Bangkok",
 }
 TOKYO_REGION = "東京都"
@@ -150,7 +292,10 @@ def store_name(s):
 
 def keywords(name):
     out = []
-    for w in re.split(r"[^A-Za-z0-9]+", unicodedata.normalize("NFKD", name.replace("ß", "ss")).encode("ascii", "ignore").decode().upper()):
+    for w in re.split(
+        r"[^A-Za-z0-9]+",
+        unicodedata.normalize("NFKD", name.replace("ß", "ss")).encode("ascii", "ignore").decode().upper(),
+    ):
         if w and w not in out:
             out.append(w[:37])
     return out
@@ -180,7 +325,9 @@ def main(stores_path, db_path, out_path):
         if cuid not in cities:
             cities[cuid] = db.execute(
                 "select uid,name,latitude,longitude,coalesce(population,0),host_state,host_county,timezone "
-                "from geo_object where geotype='city' and host_country=? and latitude is not null and longitude is not null", (cuid,)).fetchall()
+                "from geo_object where geotype='city' and host_country=? and latitude is not null and longitude is not null",
+                (cuid,),
+            ).fetchall()
         return cities[cuid]
 
     def locate(s):
@@ -200,11 +347,15 @@ def main(stores_path, db_path, out_path):
         return cuid, city, tz, bool(named)
 
     rows = db.execute(
-        "select g.uid,g.name,g.latitude,g.longitude,g.alt_type from geo_object g where g.geotype='apple store'").fetchall()
+        "select g.uid,g.name,g.latitude,g.longitude,g.alt_type from geo_object g where g.geotype='apple store'"
+    ).fetchall()
     info = {}
     for uid, name, lat, lon, alt in rows:
         d = {"uid": uid, "name": name, "lat": lat, "lon": lon, "alt": alt}
-        for r in db.execute("select key,val_type,uid,val from entry_info where object_uid=? and key in ('address','phone','url','host city','host city name')", (uid,)):
+        for r in db.execute(
+            "select key,val_type,uid,val from entry_info where object_uid=? and key in ('address','phone','url','host city','host city name')",
+            (uid,),
+        ):
             if r[0] == "url" and r[1] == "s":
                 d["url_row"], d["url"] = r[2], r[3]
             elif r[0] == "address":
@@ -288,13 +439,19 @@ def main(stores_path, db_path, out_path):
             addr_changed = far or not nums(new_addr.split("\n")[0]) & nums(d["addr"])
         else:
             ov = len(set(old_t) & set(new_t)) / max(1, len(set(old_t) | set(new_t)))
-            addr_changed = old_t != new_t and (ov < 0.8 or [t for t in old_t if t.isdigit()] != [t for t in new_t if t.isdigit()])
+            addr_changed = old_t != new_t and (
+                ov < 0.8 or [t for t in old_t if t.isdigit()] != [t for t in new_t if t.isdigit()]
+            )
         if kind == "moved":
             addr_changed = True
         if addr_changed and d.get("addr_blob"):
             set_address(d, s)
             notes.append("address %r -> %r" % (d["addr"].replace("\n", " / "), new_addr.replace("\n", " / ")))
-        if s["phone"] and re.sub(r"\D", "", d.get("phone") or "") != re.sub(r"\D", "", s["phone"]) and d.get("phone_row"):
+        if (
+            s["phone"]
+            and re.sub(r"\D", "", d.get("phone") or "") != re.sub(r"\D", "", s["phone"])
+            and d.get("phone_row")
+        ):
             out.append("UPDATE OR REPLACE entry_info SET val=%s WHERE uid=%s;" % (sq(s["phone"]), sq(d["phone_row"])))
             notes.append("phone %s -> %s" % (d.get("phone"), s["phone"]))
         if kind == "moved":
@@ -307,8 +464,16 @@ def main(stores_path, db_path, out_path):
     for s in added:
         uid = new_uid()
         cuid, city, tz, named = locate(s)
-        cols = {"host_country": cuid, "geotype": "apple store", "timezone": (city[7] if city and city[7] else (tz[7] if tz else None)),
-                "uid": uid, "longitude": round(s["lon"], 5), "latitude": round(s["lat"], 5), "name": s["name"], "alt_type": "retail"}
+        cols = {
+            "host_country": cuid,
+            "geotype": "apple store",
+            "timezone": (city[7] if city and city[7] else (tz[7] if tz else None)),
+            "uid": uid,
+            "longitude": round(s["lon"], 5),
+            "latitude": round(s["lat"], 5),
+            "name": s["name"],
+            "alt_type": "retail",
+        }
         if city and city[6]:
             cols["host_county"] = city[6]
         if city and city[5]:
@@ -316,14 +481,33 @@ def main(stores_path, db_path, out_path):
         cols = {k: v for k, v in cols.items() if v is not None}
         vals = ", ".join(sq(v) if isinstance(v, str) else repr(v) for v in cols.values())
         blob = new_uid()
-        out.append("INSERT INTO blob_object ('DEL', 'blob_data', 'uid', 'kind') VALUES (0, %s, %s, 'text');" % (hexblob(address(s)), sq(blob)))
-        out.append("INSERT INTO geo_data ('representation_type', 'object_uid', 'uid', 'blob_uid') VALUES ('entry_info_text', %s, %s, %s);" % (sq(uid), sq(blob), sq(blob)))
+        out.append(
+            "INSERT INTO blob_object ('DEL', 'blob_data', 'uid', 'kind') VALUES (0, %s, %s, 'text');"
+            % (hexblob(address(s)), sq(blob))
+        )
+        out.append(
+            "INSERT INTO geo_data ('representation_type', 'object_uid', 'uid', 'blob_uid') VALUES ('entry_info_text', %s, %s, %s);"
+            % (sq(uid), sq(blob), sq(blob))
+        )
         out.append("INSERT INTO geo_object (%s) VALUES (%s);" % (", ".join(sq(k) for k in cols), vals))
 
-        def entry(key, vt, val, parent=None, ):
+        def entry(
+            key,
+            vt,
+            val,
+            parent=None,
+        ):
             u = new_uid()
-            c = ["object_uid", "uid", "DEL", "key", "sort_idx", "val_type"] + (["val"] if val is not None else []) + ["parent_uid"]
-            v = [sq(uid), sq(u), "0", sq(key), "0", sq(vt)] + ([sq(val)] if val is not None else []) + [sq(parent or uid)]
+            c = (
+                ["object_uid", "uid", "DEL", "key", "sort_idx", "val_type"]
+                + (["val"] if val is not None else [])
+                + ["parent_uid"]
+            )
+            v = (
+                [sq(uid), sq(u), "0", sq(key), "0", sq(vt)]
+                + ([sq(val)] if val is not None else [])
+                + [sq(parent or uid)]
+            )
             out.append("INSERT INTO entry_info (%s) VALUES (%s);" % (", ".join(sq(x) for x in c), ", ".join(v)))
             return u
 
@@ -341,7 +525,9 @@ def main(stores_path, db_path, out_path):
 
     if tmp_kw:
         out.append("CREATE TEMPORARY TABLE _tmp_kw (uid char(10), kw varchar(37));")
-        out.append("CREATE TEMPORARY TRIGGER updater AFTER INSERT ON _tmp_kw BEGIN INSERT OR IGNORE INTO keyword VALUES (new.kw, substr(new.kw||'   ', 1, 3)); INSERT INTO ocurences SELECT rowid, new.uid FROM keyword WHERE kw=new.kw; END;")
+        out.append(
+            "CREATE TEMPORARY TRIGGER updater AFTER INSERT ON _tmp_kw BEGIN INSERT OR IGNORE INTO keyword VALUES (new.kw, substr(new.kw||'   ', 1, 3)); INSERT INTO ocurences SELECT rowid, new.uid FROM keyword WHERE kw=new.kw; END;"
+        )
         out += ["INSERT INTO _tmp_kw VALUES (%s, %s);" % (sq(u), sq(w)) for u, w in tmp_kw]
         out.append("DROP TRIGGER updater;")
         out.append("DROP TABLE _tmp_kw;")
