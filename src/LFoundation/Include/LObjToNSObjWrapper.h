@@ -8,18 +8,24 @@
 namespace LF {
 
 class LObjToNSObjWrapper : public LObject {
-	LF_DECLARE_CLASS(LObjToNSObjWrapper)
-public:
-	LObjToNSObjWrapper() : _object(0) {}
-	virtual ~LObjToNSObjWrapper() {}
-	virtual void dealloc();
-	virtual LObjToNSObjWrapper *getOwnerLObject() { return this; }
+    LF_DECLARE_CLASS(LObjToNSObjWrapper)
+  public:
+    LObjToNSObjWrapper() : _object(0) {}
+    virtual ~LObjToNSObjWrapper() {}
+    virtual void dealloc();
+    virtual LObjToNSObjWrapper *getOwnerLObject()
+    {
+        return this;
+    }
 
-	static LObjToNSObjWrapper *wrapperWithNSObject(id object);
-	LObjToNSObjWrapper *initWithNSObject(id object);
-	id nsObject() const { return _object; }
+    static LObjToNSObjWrapper *wrapperWithNSObject(id object);
+    LObjToNSObjWrapper *initWithNSObject(id object);
+    id nsObject() const
+    {
+        return _object;
+    }
 
-	id _object;
+    id _object;
 };
 
 } // namespace LF

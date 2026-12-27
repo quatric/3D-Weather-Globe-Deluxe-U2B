@@ -8,16 +8,16 @@
 namespace LF {
 
 class LCleanupTask {
-public:
-	LCleanupTask();
-	virtual ~LCleanupTask();
-	virtual void performCleanup() = 0;
+  public:
+    LCleanupTask();
+    virtual ~LCleanupTask();
+    virtual void performCleanup() = 0;
 
-	static CSharableResource *allTasksLocker();
-	static void cleanupAllObjects();
+    static CSharableResource *allTasksLocker();
+    static void cleanupAllObjects();
 
-	static TArray<LCleanupTask *> *sAllTasks;
-	static bool sWasCleanedUp;
+    static TArray<LCleanupTask *> *sAllTasks;
+    static bool sWasCleanedUp;
 };
 
 } // namespace LF

@@ -22,8 +22,8 @@ typedef void *iMovieMovie;
 
 #pragma pack(push, 4)
 typedef struct _iMovieExportDVStreamDescription {
-	double audioSampleRate;	// 44100
-	unsigned char lockedAudio;
+    double audioSampleRate; // 44100
+    unsigned char lockedAudio;
 } iMovieExportDVStreamDescription;
 #pragma pack(pop)
 
@@ -32,8 +32,8 @@ OSStatus iMovieExporterDispose(iMovieExporterRef exporter);
 // `url`: the project (HD: the .iMovieProject; else the project's folder).
 // The video standard (the original's IDs: 100 for the iPod, 1 the
 // default) and the mode are kept, not used: the movie keeps its size.
-OSStatus iMovieExporterSetDestination(iMovieExporterRef exporter, CFURLRef url, const int *videoStandardID,
-                                      int mode, unsigned char iMovieHDFileFormat);
+OSStatus iMovieExporterSetDestination(iMovieExporterRef exporter, CFURLRef url, const int *videoStandardID, int mode,
+                                      unsigned char iMovieHDFileFormat);
 OSStatus iMovieExporterAddTrackFromQTMovie(iMovieExporterRef exporter, iMovieMovie movie, CFStringRef name,
                                            const iMovieExportDVStreamDescription *description);
 // Writes the tracks: <project without extension>.mov for HD, else

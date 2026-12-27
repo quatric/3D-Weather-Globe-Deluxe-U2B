@@ -12,39 +12,39 @@
 #include "LString.h"
 
 struct SLayoutGrid {
-	char *cells;	// the number of what covers each cell, 0 when free
-	LF::LRect bounds;
-	float columns;
-	float rows;
+    char *cells; // the number of what covers each cell, 0 when free
+    LF::LRect bounds;
+    float columns;
+    float rows;
 };
 
 struct SLayoutPoint {
-	LF::LPoint point;
-	LF::LRect bounds;	// of its rectangles
-	float cell;	// the cell of its area's corner
-	float size;	// its area's side, in cells
+    LF::LPoint point;
+    LF::LRect bounds; // of its rectangles
+    float cell;       // the cell of its area's corner
+    float size;       // its area's side, in cells
 };
 
 struct SLayoutRectangle {
-	LF::LRect rect;
-	int point;	// the index of its base point
+    LF::LRect rect;
+    int point; // the index of its base point
 };
 
 struct __opaqueLMContext {
-	SLayoutGrid *grid;
-	int pointsCount;
-	int pointsCapacity;
-	SLayoutPoint *points;
-	int rectanglesCapacity;
-	int rectanglesCount;
-	SLayoutRectangle *rectangles;
-	float scale;	// of the coordinates, set by the first point
-	float hAlign;	// where the point is in its area, as a part of the radius
-	float vAlign;
-	float radius;	// of the points' areas
-	float markerSize;	// of the points' markers
-	float cellSize;
-	unsigned int flags;	// kLMTerminate
+    SLayoutGrid *grid;
+    int pointsCount;
+    int pointsCapacity;
+    SLayoutPoint *points;
+    int rectanglesCapacity;
+    int rectanglesCount;
+    SLayoutRectangle *rectangles;
+    float scale;  // of the coordinates, set by the first point
+    float hAlign; // where the point is in its area, as a part of the radius
+    float vAlign;
+    float radius;     // of the points' areas
+    float markerSize; // of the points' markers
+    float cellSize;
+    unsigned int flags; // kLMTerminate
 };
 typedef __opaqueLMContext *LMContextRef;
 

@@ -7,15 +7,15 @@
 namespace LF {
 
 class LTest {
-public:
-	LTest();
-	virtual ~LTest();
-	virtual int runTest() = 0;
-	virtual const char *testName() = 0;
+  public:
+    LTest();
+    virtual ~LTest();
+    virtual int runTest() = 0;
+    virtual const char *testName() = 0;
 
-	static int runAllTests();
+    static int runAllTests();
 
-	static TArray<LTest *> *sAllTests;
+    static TArray<LTest *> *sAllTests;
 };
 
 } // namespace LF

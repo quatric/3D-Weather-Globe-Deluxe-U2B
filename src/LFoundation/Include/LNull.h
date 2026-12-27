@@ -7,14 +7,17 @@
 namespace LF {
 
 class LNull : public LObject {
-public:
-	virtual ~LNull() {}
-	virtual LNull *copy() const { return &sNull; }
-	virtual LString *description() const;
-	virtual void dealloc() {}
+  public:
+    virtual ~LNull() {}
+    virtual LNull *copy() const
+    {
+        return &sNull;
+    }
+    virtual LString *description() const;
+    virtual void dealloc() {}
 
-	static LNull sNull;
-	static LNull *null;
+    static LNull sNull;
+    static LNull *null;
 };
 
 } // namespace LF

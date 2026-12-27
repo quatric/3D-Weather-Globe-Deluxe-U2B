@@ -10,10 +10,10 @@ class LData;
 namespace UTextUtils {
 
 enum LineBreakStyle {
-	kUnknownLineBreaks = -1,	// none, or a mix
-	kCRLFLineBreaks = 0,
-	kLFLineBreaks = 1,
-	kCRLineBreaks = 2,
+    kUnknownLineBreaks = -1, // none, or a mix
+    kCRLFLineBreaks = 0,
+    kLFLineBreaks = 1,
+    kCRLineBreaks = 2,
 };
 
 // Looks at the first 10000 characters.

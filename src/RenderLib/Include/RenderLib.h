@@ -30,20 +30,20 @@ CFBundleRef getRenderLibModule();
 
 template <typename T> static inline void releaseAndClear(T *&p)
 {
-	LRelease(p);
-	p = 0;
+    LRelease(p);
+    p = 0;
 }
 
 // A new string with `s`'s characters (empty for 0), as the original's
 // `LString::_alloc()` + `setValue`.
 static inline LString *copyString(const LString *s)
 {
-	return s ? s->copy() : (LString *)LString::_alloc()->init();
+    return s ? s->copy() : (LString *)LString::_alloc()->init();
 }
 
 static inline float clamp01(float f)
 {
-	return f >= 0.0f ? (f <= 1.0f ? f : 1.0f) : 0.0f;
+    return f >= 0.0f ? (f <= 1.0f ? f : 1.0f) : 0.0f;
 }
 
 #endif

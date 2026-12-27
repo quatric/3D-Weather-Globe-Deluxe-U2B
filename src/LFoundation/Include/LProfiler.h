@@ -9,40 +9,43 @@
 namespace LF {
 
 class LProfiler {
-public:
-	struct SObservationPointRecord {
-		const char *name;
-		uint64_t hits;
-		uint64_t totalTicks;
-		uint64_t startTicks;
-	};
+  public:
+    struct SObservationPointRecord {
+        const char *name;
+        uint64_t hits;
+        uint64_t totalTicks;
+        uint64_t startTicks;
+    };
 
-	LProfiler();
-	~LProfiler();
+    LProfiler();
+    ~LProfiler();
 
-	static LProfiler *profiler();
-	static uint64_t ticksPerSecond() { return 60; }
-	static uint32_t currentTicksCount();
+    static LProfiler *profiler();
+    static uint64_t ticksPerSecond()
+    {
+        return 60;
+    }
+    static uint32_t currentTicksCount();
 
-	// Points are numbered 0..1023.
-	void addObservationPoint(unsigned int point, const char *name);
-	void startPointProfiling(unsigned int point);
-	void endPointProfiling(unsigned int point);
+    // Points are numbered 0..1023.
+    void addObservationPoint(unsigned int point, const char *name);
+    void startPointProfiling(unsigned int point);
+    void endPointProfiling(unsigned int point);
 
-	TArray<SObservationPointRecord> *_points;
-	uint64_t _ticksPerSecond;
-	CSharableResource _lock;
+    TArray<SObservationPointRecord> *_points;
+    uint64_t _ticksPerSecond;
+    CSharableResource _lock;
 
-	static LProfiler *sProfiler;
+    static LProfiler *sProfiler;
 };
 
 class LSingleProfilerPoint {
-public:
-	LSingleProfilerPoint(const char *name);
-	~LSingleProfilerPoint();
+  public:
+    LSingleProfilerPoint(const char *name);
+    ~LSingleProfilerPoint();
 
-	const char *_name;
-	uint64_t _startTicks;
+    const char *_name;
+    uint64_t _startTicks;
 };
 
 } // namespace LF

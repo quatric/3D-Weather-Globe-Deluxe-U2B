@@ -5,30 +5,36 @@
 #define RLFFT_H
 
 class FFT {
-public:
-	struct SComplexF {
-		float re, im;
-	};
+  public:
+    struct SComplexF {
+        float re, im;
+    };
 
-	static SComplexF *complexf_malloc(unsigned int count) { return new SComplexF[count]; }
-	static void complexf_free(SComplexF *data) { delete[] data; }
+    static SComplexF *complexf_malloc(unsigned int count)
+    {
+        return new SComplexF[count];
+    }
+    static void complexf_free(SComplexF *data)
+    {
+        delete[] data;
+    }
 
-	// A grid of 2^log2Width x 2^log2Height values, not owned.
-	FFT(unsigned int log2Width, unsigned int log2Height, SComplexF *data);
-	virtual ~FFT();
-	// The forward transform of the data.
-	void execute();
+    // A grid of 2^log2Width x 2^log2Height values, not owned.
+    FFT(unsigned int log2Width, unsigned int log2Height, SComplexF *data);
+    virtual ~FFT();
+    // The forward transform of the data.
+    void execute();
 
-	// `direction` > 0: the inverse, scaled by 1/n.
-	static void _perform_fft(unsigned int log2n, int direction, SComplexF *data);
-	static void _perform_fft_2d(unsigned int log2Width, unsigned int log2Height, int direction, SComplexF *data,
-	                            SComplexF *column);
+    // `direction` > 0: the inverse, scaled by 1/n.
+    static void _perform_fft(unsigned int log2n, int direction, SComplexF *data);
+    static void _perform_fft_2d(unsigned int log2Width, unsigned int log2Height, int direction, SComplexF *data,
+                                SComplexF *column);
 
-	unsigned int _log2Width;
-	unsigned int _log2Height;
-	bool _enabled;
-	SComplexF *_data;
-	SComplexF *_column;	// 2^log2Height scratch values
+    unsigned int _log2Width;
+    unsigned int _log2Height;
+    bool _enabled;
+    SComplexF *_data;
+    SComplexF *_column; // 2^log2Height scratch values
 };
 
 #endif
